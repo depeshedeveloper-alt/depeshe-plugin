@@ -1,0 +1,14 @@
+{
+  "name": "depeshe-plugin",
+  "description": "Depeshe AI plugins for Claude: build and check agents, find CRM records and saved results.",
+  "owner": {
+    "name": "Depeshe AI"
+  },
+  "plugins": [
+    {
+      "name": "depeshe",
+      "source": "./",
+      "description": "Build, find and check Depeshe AI agents and search the team's CRM from Claude."
+    }
+  ]
+}

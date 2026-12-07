@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "depeshe": {
+      "type": "http",
+      "url": "https://api.depeshe.ai/api/mcp"
+    }
+  }
+}

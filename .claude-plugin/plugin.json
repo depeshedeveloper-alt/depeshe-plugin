@@ -1,0 +1,8 @@
+{
+  "name": "depeshe",
+  "version": "0.5.0",
+  "description": "Build, find and check Depeshe AI agents and search the team's CRM from Claude.",
+  "author": {
+    "name": "Depeshe AI"
+  }
+}

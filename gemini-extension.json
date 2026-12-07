@@ -1,0 +1,10 @@
+{
+  "name": "depeshe",
+  "version": "0.5.0",
+  "description": "Build, find and check Depeshe AI agents and search the team's CRM from Claude.",
+  "mcpServers": {
+    "depeshe": {
+      "httpUrl": "https://api.depeshe.ai/api/mcp"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "description": "Team memory: recall before each prompt, and say once per session that it is available.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:depeshe:depeshe",
+            "tool": "context_recall",
+            "input": {
+              "prompt": "${prompt}",
+              "cwd": "${cwd}",
+              "session_id": "${session_id}"
+            },
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"Depeshe team memory is available: call context_recall for work topics, and follow the team-memory-first skill.\""
+          }
+        ]
+      }
+    ]
+  }
+}

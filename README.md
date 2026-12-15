@@ -7,8 +7,12 @@ What is inside:
 
 - `skills/depeshe/SKILL.md`: how to work with Depeshe (the builder flow, CRM and team context, searching, replies).
 - `skills/depeshe-start/SKILL.md`: the path for a new person, step by step: connect, why a tool may be missing, services, keys, an agent, test and publish, reading the result.
-- `skills/depeshe-agent/SKILL.md`: build or change an agent from a goal.
+- `skills/depeshe-agent/SKILL.md`: an agent from scratch with the agent tools: create, configure the draft, test, read the result, ask to publish, run on a record; stop, archive and delete as requests.
 - `skills/depeshe-integrations/SKILL.md`: connect a service, check connections, give one to an agent, remove one; store, rotate and revoke a key (the key is typed on a one-time page, never in the chat).
+- `skills/depeshe-cases/SKILL.md`: the workspace's cases: list, open and count them; take, move, snooze and mark one
+  read at once; ask to assign one or to move many as requests.
+- `skills/depeshe-classifiers/SKILL.md`: classifier agents: read and edit taxonomies, check the labels an agent
+  gave, see how labels reached the CRM; label reviews, paid runs and a taxonomy delete as requests.
 - `skills/depeshe-find/SKILL.md`: find agents, CRM records, files and saved results.
 - `skills/team-memory-first/SKILL.md`: check team memory before researching a work topic, and offer to save findings.
 - `skills/depeshe-save/SKILL.md`: save a finding to the person's own Mine, after echoing the exact text.
@@ -39,6 +43,13 @@ Which tools you see depends on your role and on what your workspace allows.
 - Tasks: overdue tasks; proposals to create a task or to change one.
 - Files: search the text of uploaded files and read passages of one file.
 - Team memory: recall, open an item, and save a finding or a page to your own Mine (only with your yes).
+- Cases: list, open and count the cases the person may see on the case page (a person who sees only their own
+  cases gets only those; a manager also sees the people under them); take, move, snooze and mark a case read at
+  once; assigning a case and moving many cases are requests.
+- Classifiers: read taxonomies, their labels, the label review queue, the label delivery log and the accuracy
+  and batch runs; create a taxonomy, save its next version and archive it at once. Deleting a taxonomy,
+  confirming or correcting labels, and starting a paid accuracy or batch run are requests. Importing a
+  taxonomy from a file is done only in the dashboard.
 - Navigation: a link to a dashboard page.
 - Integrations: the catalog of services, connect one (authorized in the browser by a link), the state of the
   connections, give a connection to an agent, and disconnect one. Giving and disconnecting are requests that
@@ -50,7 +61,8 @@ Which tools you see depends on your role and on what your workspace allows.
 A request that needs a person's confirmation returns a `confirmUrl` and the message "Waiting for a person to
 confirm this in the dashboard."; nothing has changed until the person confirms on that page. This covers a test
 run and a publish from the builder, the proposals to publish a version, run a test, create or change a case,
-save an action, giving a connection to an agent (except the immediate case, which returns `granted: true`
+save an action, assigning a case or moving many cases, deleting a taxonomy, confirming or correcting labels,
+starting a paid accuracy or batch run, giving a connection to an agent (except the immediate case, which returns `granted: true`
 without a link), disconnecting one, and removing a key.
 
 Which tools you see is set by three things, and the narrowest one wins: the connection profile (read-only,
@@ -81,7 +93,7 @@ The skills are namespaced by the plugin name:
 In Customize → Plugins → Add → Add marketplace, enter `depeshedeveloper-alt/depeshe-plugin`. Then install `depeshe` from
 that marketplace. A plugin added this way also appears in Claude Code under the same GitHub account; run
 `/reload-plugins` there. Sign in with the browser login. This README gives no personal-token step for Claude
-Desktop. For a private repository, see "If the repository is private" below.
+Desktop.
 
 ## Codex
 
@@ -92,7 +104,7 @@ codex plugin add depeshe@depeshe-plugin
 
 Codex reads the same `.claude-plugin/` manifests, so the folder has one copy. Codex lists every skill in
 `skills/` with the `depeshe:` prefix: `depeshe:depeshe`, `depeshe:depeshe-start`, `depeshe:depeshe-agent`,
-`depeshe:depeshe-find`, `depeshe:depeshe-integrations`, `depeshe:depeshe-save` and `depeshe:team-memory-first`.
+`depeshe:depeshe-cases`, `depeshe:depeshe-classifiers`, `depeshe:depeshe-find`, `depeshe:depeshe-integrations`, `depeshe:depeshe-save` and `depeshe:team-memory-first`.
 Ask for one of them by name in the chat. Codex does not read the `commands` form, which is why the commands
 are skills here.
 
@@ -116,15 +128,6 @@ The first tool call opens the same browser login. The extension file holds only 
 
 The first tool call opens a browser login. Sign in, then approve the access on the consent page. Nothing
 is stored in the plugin files, and no token is needed.
-
-## If the repository is private
-
-The install needs read access to the repository on GitHub. How each client gets it:
-
-- Claude Code and Codex use your own git credentials, the same ones that `git clone` uses.
-- Gemini CLI uses the `GITHUB_TOKEN` environment variable, or your git credentials.
-- Claude Desktop uses a GitHub App: connect your GitHub account in the app, and give the Claude GitHub App
-  access to the repository.
 
 ## Personal token instead of the browser login
 
@@ -171,24 +174,3 @@ extension file stays untouched.
   }
 }
 ```
-
-## Release
-
-For maintainers. A release is a tag `plugin-v<semver>` on a commit that is already on `develop`. The
-`plugin-release` workflow syncs this folder to the public repo and refuses a tag that is not on
-`origin/develop` or whose version differs from `.claude-plugin/plugin.json`.
-
-The deploy key lives only in the job's ssh-agent, never on disk. Do not add `IdentitiesOnly=yes` to the
-job's `GIT_SSH_COMMAND`: it hides agent keys and the clone is then denied.
-
-To re-run a failed release, re-push the tag on the same commit:
-
-```bash
-git push origin :plugin-v0.5.0 && git tag -f plugin-v0.5.0 origin/develop && git push origin plugin-v0.5.0
-```
-
-## Development server
-
-To test against a dev workspace, install from a local copy of this folder and point your own MCP entry at
-the dev endpoint, `https://<dev-api-host>/api/mcp`. Get the dev host from the team's access map. Do not
-change the shipped `.mcp.json`; it always points at production.

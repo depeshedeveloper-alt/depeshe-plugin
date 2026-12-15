@@ -62,12 +62,13 @@ returned to every later call.
 
 ## 6. Test and publish: a confirmation in the dashboard
 
-4. `constructor_request_test` asks for a test run of the draft.
-5. `constructor_request_publish` asks to publish the draft.
+4. `agent_test_run` tests the draft (its agent id and a trigger). It returns a run id at once; a draft with a
+   tool that goes outside returns a `confirmUrl` the first time instead.
+5. `agent_publish` asks to publish the draft. It always returns a `confirmUrl`.
 
-Both are level 2. Their result carries a `confirmUrl` and the message "Waiting for a person to confirm this in
-the dashboard." Give the person the `confirmUrl` exactly as the tool returned it and say where it leads: the
-test or the publish happens only after they confirm there. Nothing has changed yet, so do not say the test
+A result with a `confirmUrl` carries the message "Waiting for a person to confirm this in the dashboard." Give
+the person the `confirmUrl` exactly as the tool returned it and say where it leads: the test or the publish
+happens only after they confirm there. Nothing has changed yet, so do not say the test
 ran or that the agent is live until a tool result says so.
 
 ## 7. Read the result

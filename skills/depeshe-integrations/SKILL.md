@@ -16,7 +16,10 @@ English. See the `depeshe` skill for the general rules (connection, FORBIDDEN, p
 - `integration_connect` starts connecting one service and returns an authorization link. Authorization
   happens in the browser, not in the chat: give the person the link as the tool returned it, ask them to open
   it and finish the sign-in there, and say that the connection stays pending until they do. Never ask for a
-  password or a token, and never write a link yourself.
+  password or a token, and never write a link yourself. It also takes the access level of the new connection
+  (`accessLevel`: read only, read and write, or a custom set of the service's tools in `accessTools`), and with
+  `connectionId` instead of a service it changes the access level of an active connection: a new connection with
+  that level waits for the same browser sign-in, and the old one stays until then.
 - `integration_status` lists the workspace's connections: service, state, whether the person made it, and
   which agents may use it. Call it after the person says they authorized (it refreshes a pending connection, so
   an authorized one shows as active), and before a grant or a disconnect,
@@ -73,3 +76,53 @@ copy or reuse a value, and never write a link yourself.
 
 If a key link expired, was already used or its page went out of date, tell the person to open a new one from
 a new request; do not retry the same link.
+
+## Кастомна інтеграція
+
+A custom integration is the workspace's own third-party service: a stable key-name, a display name, a full public
+https address (no query, no fragment), an auth scheme (`BEARER`, or `CUSTOM_HEADER` with a header name), the allowed
+methods, and at most one key from the vault bound to it. It is not in the catalog and has no connection.
+
+- `custom_integrations_list` (level 1) lists them: id, key-name, name, address, auth, methods, and the name and
+  fingerprint of the bound key. It never shows a value. Needs the right to manage integrations.
+- `custom_integration_rename` (level 1) changes only the display name; the key stays bound.
+- `custom_integration_create`, `custom_integration_update`, `custom_integration_bind_key` and
+  `custom_integration_delete` are level 2: each returns a request (`proposedActionId`, with the text the person
+  reads), and nothing changes until the person who asked confirms it in the dashboard. An unsafe address (plain
+  http, an IP address, a local host, credentials or a query in the address) is refused at once with `URL_UNSAFE`.
+- ANY change of address, auth scheme, header name or methods unbinds the key: after `custom_integration_update`
+  the key has to be bound again. Say so before asking for the change.
+- `custom_integration_delete` revokes the bound key in the same operation. Say so before asking.
+- `custom_integration_bind_key` needs the right to manage integrations AND the right to manage keys. A person with
+  only one of them is refused (`FORBIDDEN`), both when asking and when confirming. The key must already be bound,
+  through its own binding, to this integration's key-name and exact address.
+
+The key value is given only through the one-time key request (`secret_request_create` for a new key,
+`secret_request_rotate` to replace one): the person types it on the entry page. Never ask for it in the chat, and
+never pass it to any of these tools; a tool that receives an unknown argument refuses with `INVALID_ARGUMENTS`.
+A request that changed under the person (the address or the key moved after it was made) is expired and applies
+nothing: make the request again.
+
+## Giving an agent a custom integration
+
+A custom integration (above) is not reachable by an agent until someone gives it. A connected service (a connection)
+is reached by an agent's scripts only when it is marked "allowed for scripts". Tools:
+
+- `agent_service_grants_list` (level 1) lists what an agent has: the custom integrations given to it, and for each
+  service whether it is marked for scripts and whether the standing permission is on.
+- `custom_integration_grant_agent` gives an agent a custom integration. For an agent that already has a published
+  version it is level 2: it returns a request (`proposedActionId`) and nothing changes until the person confirms it
+  in the dashboard. For an agent with no published version it is done at once.
+- `custom_integration_revoke_agent` (level 1) takes it away at once.
+- `agent_service_script_access_set` takes `serviceType` ("custom_integration" or `connection`), `serviceId`,
+  `agentId` and `allowed`. This is the mark "allowed for scripts". Turning it on is level 2 for a published agent
+  (a request the person confirms); turning it off is done at once.
+- `custom_integration_standing_write_set` takes `integrationId`, `agentId` and `allowed`. This is the standing
+  permission: the agent's scripts then write to that integration's address without anyone confirming each write.
+  Turning it ON is ALWAYS a request confirmed in the dashboard, and only a workspace admin may confirm it; say so
+  before asking. Turning it off is done at once.
+
+With the mark, the agent's scripts read the service at once. Without the standing permission, every write they make
+is a proposal that waits for a person's confirmation in the dashboard; with it (custom integrations only), the write
+goes through without that step. Never describe the permission as a small thing: it lets the agent change data in
+the third-party service on its own.

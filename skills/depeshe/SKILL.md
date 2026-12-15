@@ -42,11 +42,12 @@ the thread id that `constructor_start` returned to every later builder call.
    money limit, triggers, up to 5 tool names, and the kind of content (report, records or entity).
 3. `constructor_commit_stage` saves one stage at a time: sources, tools, result or trigger. Nothing is
    published by this step.
-4. `constructor_request_test` asks for a test run of the draft. It returns a pending test.
-5. `constructor_request_publish` asks to publish the draft. It returns a pending publish.
+4. `agent_test_run` tests the draft (its agent id and a trigger). It returns a run id; a draft with a tool that
+   goes outside returns a pending test (a `confirmUrl`) the first time instead.
+5. `agent_publish` asks to publish the draft. It returns a pending publish.
 
-Steps 4 and 5 are proposals. Say that a test or a publish is waiting for the person's approval in the
-Depeshe dashboard. Do not say a test ran or that an agent is live until a tool result says so.
+A pending test or publish is a proposal. Say that it is waiting for the person's approval in the Depeshe
+dashboard. Do not say a test ran or that an agent is live until a tool result says so.
 
 ## Finding and checking agents
 
@@ -60,7 +61,12 @@ Depeshe dashboard. Do not say a test ran or that an agent is live until a tool r
 
 ## Writes are proposals
 
-Every change outside the builder is a proposal that the person approves in the Depeshe dashboard. Tell the
+Every change outside the builder is a proposal that the person approves in the Depeshe dashboard. The
+exceptions are the agent tools that act at once: creating an agent, a draft edit that changes no sensitive
+field, a test run of a draft without a tool that goes outside, and a run on a record. See the `depeshe-agent`
+skill for which agent changes become a request. Taking, moving, snoozing and marking a case read, and creating,
+saving and archiving a taxonomy, also act at once; see the `depeshe-cases` and `depeshe-classifiers` skills for
+which case and classifier changes become a request. Tell the
 person where the approval happens. Do not ask them to confirm a write in the chat, and do not describe a
 write as done before its result says so.
 
@@ -99,6 +105,47 @@ change is done until a tool result says so.
 - `search_employees` searches the team directory by name, role, profile or email.
 - `get_team_member_profile_stats` gives the aggregate performance of one team member, by employee id. A
   person who sees only their own records can read only their own stats. Never guess an employee id.
+
+## Team administration, rights and space limits
+
+- `team_read` reads the Team page: `view: directory` (members and pending invites, one page at a time),
+  `view: invites` (by status) or `view: identity_candidates` (the CRM users one member could be linked to). It also reads
+  one member's card (`view: member`), the members you may see (`view: members`), a member's linked outside identities
+  (`view: member_identities`) and activity log (`view: member_activity`, page by page), and the CRM records whose owner
+  no member is linked to (`view: unlinked_crm_owner_count`, `view: unlinked_zoho_owners`). It never shows a
+  password or an invite link.
+- `team_rights_read` reads the rights: `view: catalog`, `view: role_defaults` or `view: member_exceptions`.
+- `space_limits_read` reads today's agent spend and ceiling (`view: agent_budget_today`), the model of each
+  role (`view: model_policy`), the models members may pick (`view: allowed_models`) and, for a list of models, how
+  many chat threads and agents of the space use each (`view: model_usage_counts`).
+- `space_settings_read` reads the settings pages with the dashboard's rights, one view at a time: `view: chat`,
+  `view: crm_stage_rules`, `view: deal_health_thresholds`, `view: enrichment`, `view: resolved_model` (with a scope),
+  `view: stt`, `view: tenant`, `view: sync_depth`, `view: widget_agent_order`, `view: workspace`, `view: zoho_hierarchy`,
+  `view: integration_capabilities`, `view: crm_active_stage_rules` (the three resolved stage rules every CRM reader
+  sees). A key shows only as
+  configured or not; a card you may not see answers `visible: false`.
+- `space_settings_change_request` asks to change one space setting (`action`): the CRM stage rules, the Zoho hierarchy
+  switch, the transcription provider, its model or the speaker matching, the space language, the Zoho sync depth,
+  the widget's agent order, the estimation rate and cases switch, the workspace time zone, language and chat
+  compaction switch, or the space chat's models, tools, sources and template switch (`action: save_chat_settings`,
+  with the `versionId` from `space_settings_read` `view: chat` as `expectedVersionId` — if the chat changed since,
+  the confirm refuses and saves nothing; a rise of a batch pass's cost is confirmed in the dashboard). Only these fields: the MCP access of a role, keys, budgets and prices stay in the dashboard, and
+  a request that names anything else is refused. It changes nothing by itself — see the next item.
+- `knowledge_share_change_request` asks to share your own item from Mine with the space or a project, to take a shared
+  item back to Mine, or (an admin) to set the space's share policy. Sharing still goes through consent: when you
+  confirm, the dashboard rescans the text and opens an approval request — nothing is shared by the tool itself.
+- `agent_memory_delete_request` asks to delete memory rows by id or all of one agent's own memory, for good.
+- `attachment_change_request` asks to delete a library file, change its level, or process it again. Processing
+  again is PAID (the file is parsed and embedded again): the answer says `paid`, it starts only after you confirm,
+  and it is never repeated by itself.
+- `team_member_change_request`, `team_rights_change_request`, `space_limits_change_request`,
+  `space_settings_change_request`, `knowledge_share_change_request`, `agent_memory_delete_request` and
+  `attachment_change_request` change nothing by
+  themselves: each answers a confirmation link that the person who asked opens in the dashboard, where their
+  rights are checked again; the request expires after 24 hours. A new member is invited by e-mail only: there is
+  no temporary password through these tools. Resetting a password and accepting an invite stay in the dashboard.
+  What someone may not do in the dashboard (change their own role or rights, act above their role, remove the
+  last administrator) they may not ask for here either.
 
 ## Tasks
 

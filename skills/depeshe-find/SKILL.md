@@ -15,7 +15,9 @@ $ARGUMENTS
    `search_deals`, `search_leads`, `search_contacts`, `search_accounts` or `search_calls`. For a deal or a lead
    from a result, get its context with `get_deal_context` or `get_lead_context`.
 3. If the search is about a file, search the text of the person's files with `search_attachments`, and read a
-   hit with `read_attachment`.
+   hit with `read_attachment`. To browse the files library itself, list the files the person may read with
+   `attachment_list`, open one file's card (status, processing, summary) with `attachment_get`, and count files by
+   status with `attachment_status_counts`. No tool gives a download link.
 4. If the search is about agents, list them with `list_agents`, and read the status of a match with
    `get_agent_status`.
 

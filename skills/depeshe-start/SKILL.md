@@ -30,10 +30,11 @@ Three things decide the list, and the narrowest one wins:
   the role limit to allow it.
 - Tools the person switched off on this connection.
 
-If a write or a builder tool is missing, check the profile first. Neither the profile nor the role limit can
-be changed from the chat, and no tool does it. Tell the person to ask the administrator of their Depeshe
-workspace to change it. Do not keep calling a tool that
-is not in your list.
+If a write or a builder tool is missing, check the profile first. The person changes the connection profile
+themselves in the Depeshe dashboard, up to their role limit. Only the role limit needs the administrator of
+their Depeshe workspace. Neither can be changed from the chat, and no tool does it. If the person calls a
+tool above their connection's level, the server answers with the level that is needed. Pass that answer on
+as it is. Do not keep calling a tool that is not in your list.
 
 ## 3. Connect a service
 

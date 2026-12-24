@@ -1,6 +1,6 @@
 {
   "name": "depeshe",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "Build, find and check Depeshe AI agents and search the team's CRM from Claude.",
   "mcpServers": {
     "depeshe": {

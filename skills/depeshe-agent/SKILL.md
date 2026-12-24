@@ -40,6 +40,7 @@ give the person that link exactly as the tool returned it and say where the appr
      `AGENT_SCRIPT_NAME_DUPLICATE`, `AGENT_SCRIPT_DESCRIPTION_INVALID`, `AGENT_SCRIPT_CODE_BLANK`, `AGENT_SCRIPT_CODE_TOO_LARGE`; without the right to manage agents the save is `FORBIDDEN`.
      During its run the agent calls a script by name and passes only an input.
    - Hooks are set with `agent_update_draft` (field `hooks`); a hook is a request the person confirms (see "Hook kinds" below).
+   - Lead-category bounds are set with `agent_update_draft` (field `categoryThresholds`: `{hot, warm, cold}`, each 0…100 with hot > warm > cold; `null` removes the agent's own bounds and the platform defaults apply).
    - **Check a script on an example** with `agent_script_test`: the `agentId`, the script text as `code`, and an
      example `input` (any JSON, optional). Nothing has to be saved first. It needs the right to manage agents and it
      is paid like a script run (no model is used), so run it once per question, not in a loop. It answers
@@ -110,9 +111,18 @@ back under its name (`DAILY_LIMIT`, `BUDGET`, `OVER_CEILING`, `REPLAYS_FORBIDDEN
 person it is paid, that the request in the dashboard's inbox shows the number of runs and the cost estimate, and that
 the replays start only when they confirm it there, where everything is checked again. It needs the right to manage agents.
 
+**Discard the draft.** `agent_discard_draft` drops the unpublished changes of an agent that has a published version: pass the
+`agentId` and the draft's latest `versionId` as `expectedVersionId`. It is saved at once, with no confirmation link. Afterwards
+the draft is the live version, and the next `agent_update_draft` starts from the live config. Use it only when the person asks
+to drop their unpublished changes. Refusals carry a code: `AGENT_DRAFT_DISCARD_NOT_PUBLISHED` (the agent was never published),
+`AGENT_DRAFT_NOTHING_TO_DISCARD` (the draft already equals the live version), `AGENT_CONFIG_CONFLICT` (the draft changed since
+you read it: open the agent again with `agent_get` and decide again).
+
 **Stop, archive, delete.** `agent_stop`, `agent_archive` and `agent_delete` change nothing by themselves: each
 answers a `confirmUrl` for the dashboard. An agent with runs cannot be deleted; offer to archive it instead.
 Resuming a stopped agent and restoring an archived one are done only in the dashboard; there is no tool for them.
+
+**Marketplace templates.** `agent_template_list` lists the marketplace templates the person sees on the dashboard: each card has its name, a short description and whether the person can install it. Pass a search text to narrow the list; a next-page cursor is given when there is more. To install one, use `agent_template_install` with the template id from that list; the result is always an unpublished draft of the person, and the person still publishes it themselves. A CATALOG publication card has no template id: it is not added over MCP, the person adds it from the dashboard marketplace page. A card marked `installOnlyFromDashboard` gives the agent an autonomous write, which an install over MCP does not confirm: the person installs it from the dashboard marketplace page.
 
 **Agent memory.** `agent_memory_list` lists the memory rows of the workspace's agents (filter by agent, kind,
 status, text), one page at a time; `agent_memory_stats` counts them, for the whole workspace or one agent.
@@ -129,8 +139,8 @@ and never carries the result), for the run statuses the hook names (COMPLETED wh
 named), and can be switched off (`enabled: false`). `agent_get` returns the agent's hooks as they are stored.
 
 **Setting hooks through `agent_update_draft`** (field `hooks`, the WHOLE list, up to ten; `[]` removes them all; an absent
-`hooks` leaves the stored list unchanged). Each item is `{hookId, event, moment, tools?, onError?, statuses?, enabled?, action}`, where `action`
-is `{kind: "script", scriptName}` or `{kind: "notify", userIds}` (notify only on a run-end hook). The rule is the same as for scripts:
+`hooks` leaves the stored list unchanged). Each item is `{hookId, event, moment, description?, tools?, onError?, statuses?, enabled?, action}`, where `action`
+is `{kind: "script", scriptName}` or `{kind: "notify", userIds}` (notify only on a run-end hook). `description` is an optional human note on why the hook exists, up to 500 characters; it is shown to people only and never changes how the hook runs. The rule is the same as for scripts:
 
 - **Removing** a hook (a list that only drops hooks, or `[]`) is saved at once as a new draft version.
 - **Adding** a hook, or **changing** one (its event, moment, tools, onError, statuses, enabled flag or action), is a request: the answer

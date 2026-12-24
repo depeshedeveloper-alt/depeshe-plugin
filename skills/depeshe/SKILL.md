@@ -85,6 +85,12 @@ change is done until a tool result says so.
   matches first name, last name or company. `search_contacts` and `search_accounts` find the person's own
   records by name or keyword.
 - `get_pipeline_summary` gives stages, amounts and weighted totals across the deals the person owns.
+- `count_crm_records` counts leads or deals the way the leads and deals screens count them: leads by category, deals by owner,
+  deals with no movement for N or more days, and unscored records. The entity argument is leads or deals; active records
+  only by default (activeOnly false includes all). The answer states its scope: all, team or own.
+- `get_period_changes` says what changed in a period (default the last 7 days, at most 92): leads and deals created, deals
+  with a stage change, closed won and closed lost with amounts per currency, and tasks created and resolved. Takes an
+  optional dateFrom and dateTo (YYYY-MM-DD).
 - `get_attribution_summary` gives deal-source attribution: counts and amounts by lead or deal source and by
   closed-won outcome, across the person's deals. It takes an optional date range and a per-stage breakdown.
 - `get_call_transcript` gives the speaker-rendered transcript of one call the person owns, by call id. A long
@@ -149,7 +155,7 @@ change is done until a tool result says so.
 
 ## Tasks
 
-- `get_overdue_cases` lists the person's own live tasks whose due date has passed, soonest first.
+- `get_overdue_cases` lists live tasks that are overdue or due today, soonest first. The due argument is overdue (default) or today; the scope argument is mine (default, the person's own) or visible (every task the person may see on the tasks screen).
 - `propose_create_case` proposes a task anchored to a deal or a lead the person owns. Nothing is created until
   the person confirms the proposal in the dashboard.
 - `propose_update_case` proposes a change to a live task: complete, dismiss, snooze, reschedule or reassign.

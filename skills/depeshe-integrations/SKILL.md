@@ -69,6 +69,10 @@ the person opens and fills in themselves.
   bound; the person types the new value there, and that is their confirmation.
 - `secret_revoke` removes a key. It is level 2: it returns a `confirmUrl`, and nothing is removed until the person
   confirms it on that page.
+- `secret_check` checks one LLM key with the provider right now. Pass the key name as `secrets_list` shows it. It runs
+  at once. A key that works loses the «out of credits» and «invalid» marks; a key the provider rejects gets the
+  «invalid» mark. It does not read the balance, so a key with no credits can pass the check. The next real request
+  marks it again.
 
 The link is one-time and lives 15 minutes. Give it to the person as the tool returned it, say that the key is
 entered there and nowhere else, and say what happens when it expires: ask for a new link. Never try to read,
@@ -110,6 +114,9 @@ is reached by an agent's scripts only when it is marked "allowed for scripts". T
 
 - `agent_service_grants_list` (level 1) lists what an agent has: the custom integrations given to it, and for each
   service whether it is marked for scripts and whether the standing permission is on.
+- `custom_integration_agents_list` (level 1) takes `integrationId` and lists the agents of this workspace that have
+  that custom integration: each agent's name and status, whether its scripts may use the service, and whether the
+  standing permission is on. Archived agents are not listed. Use it to answer "which agents use this service?".
 - `custom_integration_grant_agent` gives an agent a custom integration. For an agent that already has a published
   version it is level 2: it returns a request (`proposedActionId`) and nothing changes until the person confirms it
   in the dashboard. For an agent with no published version it is done at once.

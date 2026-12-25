@@ -37,6 +37,8 @@ give the person that link exactly as the tool returned it and say where the appr
      During its run the agent calls a script by name and passes only an input.
    - Hooks are set with `agent_update_draft` (field `hooks`); a hook is a request the person confirms (see "Hook kinds" below).
    - Lead-category bounds are set with `agent_update_draft` (field `categoryThresholds`: `{hot, warm, cold}`, each 0…100 with hot > warm > cold; `null` removes the agent's own bounds and the platform defaults apply).
+   - Free text in Results is switched with `agent_update_draft` (field `freeTextInResults`: `false` hides the free-text answer of an agent without a result form from the Results list, its counts and the unread filter only — the result is still stored, the run and its text stay readable to whoever may open them, and search, read_agent_results, entity analysis, links and file delivery are not filtered; `null` returns the default — shown).
+   - **Triggers** (what starts a run: a schedule, an event, a batch, an after-sync) are set with `agent_update_draft` (field `triggers`, the WHOLE list: a trigger left out is removed, `enabled: false` switches one off). Any change to the list is a request: a person confirms it in the dashboard, and the draft stays unchanged until then. For a trigger of kind event, first list the events the agent can start on with `agent_event_catalog` (pass the agent, and optionally the locale `uk` or `en`). Each event gives the key the trigger takes, its title and description, the integration it needs (when it needs one) and the schema of its trigger config. Without an agent it lists every event of the workspace. Read the current trigger list with `agent_get` before you change it.
    - **Check a script on an example** with `agent_script_test`: the `agentId`, the script text as `code`, and an
      example `input` (any JSON, optional). Nothing has to be saved first. It needs the right to manage agents and it
      is paid like a script run (no model is used), so run it once per question, not in a loop. It answers
@@ -66,6 +68,8 @@ give the person that link exactly as the tool returned it and say where the appr
    workspace budget and a daily limit of runs from an assistant per person; at the limit it is refused with the
    reason. It answers a `runId`: read the result with `agent_run_get`. A record the person cannot see is not
    found.
+
+**Run lists.** `agent_run_results_list` lists the runs of the space, newest first, with its status, verdict, version, whether it is unread and its summary; by default only the live, scheduled and index-cold runs (`runModes` names the modes to keep, from the closed list). A run with no saved collection is included too. `mine` keeps only the runs of agents you own. `agent_run_skips_list` and `agent_run_deferrals_list` take an `agentId` and list, respectively, the runs the platform did not start and the runs it put aside for a later try because a budget or limit refused them. `agent_run_origins_list` takes no argument and answers the origin values the `origin` filter of `agent_runs_list` accepts; a golden replay origin (`golden:<id>`) also exists, but it is not listed, because its id is not enumerable. The origins list and the skip and deferral lists need the right to manage agents. All of them are paged where the tool takes a page.
 
 **Quality of the runs.** `agent_quality_report` gives the run-quality numbers of the workspace's agents, or of one
 agent (`agentId`), optionally in a `from` / `to` window: per agent version and model, the runs, the runs that could

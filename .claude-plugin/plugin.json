@@ -1,6 +1,6 @@
 {
   "name": "depeshe",
-  "version": "0.12.1",
+  "version": "0.12.2",
   "description": "Build, find and check Depeshe AI agents and search the team's CRM from Claude.",
   "author": {
     "name": "Depeshe AI"

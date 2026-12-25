@@ -19,7 +19,10 @@ English. See the `depeshe` skill for the general rules (connection, FORBIDDEN, p
   password or a token, and never write a link yourself. It also takes the access level of the new connection
   (`accessLevel`: read only, read and write, or a custom set of the service's tools in `accessTools`), and with
   `connectionId` instead of a service it changes the access level of an active connection: a new connection with
-  that level waits for the same browser sign-in, and the old one stays until then.
+  that level waits for the same browser sign-in, and the old one stays until then. With `connectionId` and
+  `reconnect: true`, and nothing else, it reconnects a service that lost access (an expired, failed or revoked
+  connection): the result is a NEW connection id with its own link, and the author, the access level and the
+  agent grants carry over. An active or pending connection cannot be reconnected.
 - `integration_status` lists the workspace's connections: service, state, whether the person made it, and
   which agents may use it. Call it after the person says they authorized (it refreshes a pending connection, so
   an authorized one shows as active), and before a grant or a disconnect,

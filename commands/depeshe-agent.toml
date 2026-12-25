@@ -11,7 +11,7 @@ Each step is one tool call. Take every id from an earlier result; never guess on
 give the person that link exactly as the tool returned it and say where the approval happens.
 
 1. **Create.** If the goal names one of the person's existing agents, find it with `list_agents` and open it
-   with `agent_get`. Otherwise create a new one with `agent_create`. It is a private draft of the person, with
+   with `agent_get`. Otherwise create a new one with `agent_create`, giving it the name the person chose (a name is required). It is a private draft of the person, with
    neutral starter settings, and nothing runs until it is published. Keep the `agentId` and the `versionId`.
 2. **Configure the draft** with `agent_update_draft`. Pass the `agentId`, the latest `versionId` as
    `expectedVersionId`, and only the sections that change.
@@ -62,7 +62,7 @@ give the person that link exactly as the tool returned it and say where the appr
    Both show only what the person may see on the dashboard.
 5. **Publish** with `agent_publish` only when the person asks for it. It always answers a `confirmUrl`: a
    person with the right sees the full change in the dashboard and confirms it. The agent is live only after
-   that. Do not say it is live before `agent_get` shows the new published version.
+   that. Do not say it is live before `agent_get` shows the new published version. Editing the draft after `agent_publish` voids that pending request: ask for publish again once the edit is done.
 6. **Run on a record** with `agent_run_on_record`: a published agent, a lead, deal or call the person can see
    (its kind and id from an earlier result), run as the person. It is a paid run. It counts against the
    workspace budget and a daily limit of runs from an assistant per person; at the limit it is refused with the

@@ -160,9 +160,9 @@ change is done until a tool result says so.
   the person confirms the proposal in the dashboard.
 - `propose_update_case` proposes a change to a live task: complete, dismiss, snooze, reschedule or reassign.
   Nothing changes until the person confirms it in the dashboard.
-- `propose_update_deal_field` proposes a change of a deal's stage or of ONE custom field of the deal. Nothing is
-  written until the person confirms the proposal in the dashboard. Standard fields other than the stage are refused
-  in words for now.
+- `propose_update_deal_field` proposes a change of a deal's stage, of its amount, closing date or name, or of ONE
+  custom field of the deal — each only when the organisation's CRM lists the field as editable. Other standard fields
+  are refused in words. Nothing is written until the person confirms the proposal in the dashboard.
 
 ## Files
 

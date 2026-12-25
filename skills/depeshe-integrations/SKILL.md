@@ -26,11 +26,20 @@ English. See the `depeshe` skill for the general rules (connection, FORBIDDEN, p
   to take the connection id and the agent ids from the result.
 - `integration_grant_agent` lets one agent use one connection. Pass the connection id and the agent id from
   earlier results.
-- `integration_disconnect` removes one connection. Pass the connection id from `integration_status`.
+- `integration_revoke_agent` takes one agent's access to one connection away; the connection stays. Pass both
+  ids from earlier results.
+- `integration_disconnect` removes one connection (pass `connectionId` from `integration_status`), or every
+  connection of one integration (pass `integrationKey`, the service's `toolkit` from `integration_status`).
+  Pass exactly one of the two. It is always a request.
+- `integration_disconnect_crm` asks to disconnect a built-in CRM integration (pass `integrationType`): the
+  stored CRM access is erased and synchronisation stops. It needs the right to manage integration credentials
+  and is always a request. The person who asked is the one who confirms it.
+- `integration_remove_own_key` asks to remove the space's own API key of one integration (pass `integrationKey`). It
+  needs the right to manage integration credentials and is always a request. The person who asked confirms it.
 
 ## Level 2: the person confirms in the dashboard
 
-`integration_grant_agent` and `integration_disconnect` do not change anything by themselves when the result is
+`integration_grant_agent`, `integration_revoke_agent`, `integration_disconnect`, `integration_disconnect_crm` and `integration_remove_own_key` do not change anything by themselves when the result is
 a pending request (a request id and an expiry time). The person confirms or rejects it in the Depeshe
 dashboard, in the list of requests waiting for approval. The result carries a `confirmUrl` and the message
 "Waiting for a person to confirm this in the dashboard."; give the person that link exactly as the tool returned

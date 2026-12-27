@@ -62,8 +62,7 @@ Which tools you see depends on your role and on what your workspace allows.
   entered on a one-time page: the link comes back from the tool, lives 15 minutes, and the key is typed only
   there. Removing a key is a request that the person confirms in the dashboard.
 
-A request that needs a person's confirmation returns a `confirmUrl` and the message "Waiting for a person to
-confirm this in the dashboard."; nothing has changed until the person confirms on that page. This covers a test
+A request that needs a person's confirmation returns a `confirmUrl` and its waiting message (in the space's language); nothing has changed until the person confirms on that page. This covers a test
 run and a publish from the builder, the proposals to publish a version, run a test, create or change a case,
 save an action, assigning a case or moving many cases, deleting a taxonomy, confirming or correcting labels,
 starting a paid accuracy or batch run, giving a connection to an agent (except the immediate case, which returns `granted: true`

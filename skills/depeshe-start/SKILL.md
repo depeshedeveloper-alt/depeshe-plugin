@@ -67,7 +67,7 @@ returned to every later call.
    tool that goes outside returns a `confirmUrl` the first time instead.
 5. `agent_publish` asks to publish the draft. It always returns a `confirmUrl`.
 
-A result with a `confirmUrl` carries the message "Waiting for a person to confirm this in the dashboard." Give
+A result with a `confirmUrl` carries its waiting message (in the space's language). Give
 the person the `confirmUrl` exactly as the tool returned it and say where it leads: the test or the publish
 happens only after they confirm there. Nothing has changed yet, so do not say the test
 ran or that the agent is live until a tool result says so.

@@ -84,7 +84,6 @@ the run with the list and get tools; a run that has only started is not finished
 
 ## Level 2 in short
 
-Every request above returns a `confirmUrl` and the message "Waiting for a person to confirm this in the
-dashboard.". Give the person that link exactly as the tool returned it and say that nothing has changed yet. Do
+Every request above returns a `confirmUrl` and its waiting message (in the space's language). Give the person that link exactly as the tool returned it and say that nothing has changed yet. Do
 not ask them to confirm in the chat, and do not say a label was confirmed, a run started or a taxonomy deleted
 until a tool result says so.

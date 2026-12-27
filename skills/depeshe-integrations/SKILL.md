@@ -44,8 +44,7 @@ English. See the `depeshe` skill for the general rules (connection, FORBIDDEN, p
 
 `integration_grant_agent`, `integration_revoke_agent`, `integration_disconnect`, `integration_disconnect_crm` and `integration_remove_own_key` do not change anything by themselves when the result is
 a pending request (a request id and an expiry time). The person confirms or rejects it in the Depeshe
-dashboard, in the list of requests waiting for approval. The result carries a `confirmUrl` and the message
-"Waiting for a person to confirm this in the dashboard."; give the person that link exactly as the tool returned
+dashboard, in the list of requests waiting for approval. The result carries a `confirmUrl` and its waiting message (in the space's language); give the person that link exactly as the tool returned
 it. Say exactly that: the request is waiting, nothing has changed yet, and where to approve it. Do not ask the person to confirm in the chat, and do not say a
 connection was shared or removed until a tool result says so. One case is immediate: giving a connection of
 the person's own to an agent that has no published version yet returns `granted: true` at once, when the person is the author of the connection or a workspace admin.

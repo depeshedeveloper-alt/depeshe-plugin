@@ -61,8 +61,7 @@ done on the case page. Notifications follow only if they are switched on in the 
 
 ## Level 2: a request the person confirms in the dashboard
 
-These change nothing by themselves. The result carries a `confirmUrl` and the message "Waiting for a person to
-confirm this in the dashboard."; give the person that link exactly as the tool returned it. Nothing has changed
+These change nothing by themselves. The result carries a `confirmUrl` and its waiting message (in the space's language); give the person that link exactly as the tool returned it. Nothing has changed
 until it is confirmed there.
 
 - `case_assign` asks to hand one case to a person and/or a CRM employee (their ids from an earlier result).

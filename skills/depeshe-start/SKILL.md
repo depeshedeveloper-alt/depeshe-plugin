@@ -14,9 +14,12 @@ an agent while the connection or a needed service is still missing.
 
 ## 1. Connect and sign in
 
-- The first tool call starts a browser sign-in with a consent page. That is the normal path: wait for the
-  person to finish it, then retry the call. Never ask for a token or a password.
+- The first tool call starts the sign-in with a consent page: in Claude Code the terminal asks first, in other
+  clients the browser opens. That is the normal path: wait for the person to finish it, then retry the call.
+  Never ask for a token or a password.
 - Once consent is given, the tools in the person's list are the ones their connection and role allow.
+- At the start of every task, call `context_recall` once with the person's prompt, before you answer or call another tool.
+- Sign-in in the terminal: Claude Code asks "Sign in to plugin:depeshe:depeshe?". Press Enter, then choose «Дозволити» (Allow) in the browser. Claude Code may also ask for permission to call `context_recall`; allow it, and choose the option that does not ask again. To sign in again, run `/mcp`, then `plugin:depeshe:depeshe`, then `Re-authenticate`.
 
 ## 2. When a tool is missing from your list
 

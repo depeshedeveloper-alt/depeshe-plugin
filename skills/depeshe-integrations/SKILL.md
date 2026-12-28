@@ -74,7 +74,8 @@ the person opens and fills in themselves.
 - `secrets_list` lists the workspace's keys: name, bound service and address, and when each was stored. It
   never shows a value.
 - `secret_request_create` asks for a new key. It returns a one-time link to the entry page. Pass the key
-  name, the service it is for and the full https address the key is used against.
+  name, the service it is for and the full https address the key is used against. For the signing secret of a
+  custom integration also pass `type: "WEBHOOK"` (see «Receiving events» below).
 - `secret_request_rotate` asks to replace the value of a key that already exists. It returns the one-time entry
   link at once, with no dashboard step before it. The entry page shows which key is overwritten and where it is
   bound; the person types the new value there, and that is their confirmation.
@@ -117,6 +118,41 @@ The key value is given only through the one-time key request (`secret_request_cr
 never pass it to any of these tools; a tool that receives an unknown argument refuses with `INVALID_ARGUMENTS`.
 A request that changed under the person (the address or the key moved after it was made) is expired and applies
 nothing: make the request again.
+
+## Receiving events from a custom integration
+
+A custom integration can also send events that start agents. Every tool here needs the right to manage
+integrations and takes `integrationId` from `custom_integrations_list`.
+
+- `custom_integration_events_list` (level 1) lists the declared events, each with the `triggerEventKey` an agent's
+  trigger is written with, and the inbound state: on or off, whether an address was issued, and the name and
+  fingerprint of the signing secret.
+- `custom_integration_event_upsert` declares an event (`key`, `name`, optionally `description`, `fields`,
+  `enabled`) or changes the values given for an existing key. `custom_integration_event_delete` removes one.
+- `custom_integration_inbound_set` takes `enabled` and `signingSecretName`. Binding a secret also needs the
+  right to manage keys, for the person asking and the person confirming. It refuses `issueAddress: true`: the
+  address is issued in the dashboard.
+- `custom_integration_inbound_recent` (level 1) lists the latest deliveries with a valid signature: time, event,
+  outcome. Never the content.
+
+The three changes are level 2: each returns a request a person confirms. Order for a new source: declare the event,
+get the signing secret into the vault and bind it, switch receiving on, have the person issue the address in the
+dashboard, then add an agent trigger on the `triggerEventKey` and give that agent the integration.
+
+Getting the signing secret in: it is a webhook-type secret bound to this integration's key-name and address, and it
+is entered only on the one-time key-entry page, never in the chat.
+
+1. `secret_request_create` with `type: "WEBHOOK"`, `integrationKey` (the integration's key-name), `boundService` (the
+   same key-name), `boundBaseUrl` (the integration's address from `custom_integrations_list`) and a vault name.
+2. The person opens the link and pastes the secret the sending service gave them: a base64 key of at least 24 bytes,
+   with or without the `whsec_` prefix. A value of another form is refused and the link stays usable.
+3. `custom_integration_inbound_set` with `signingSecretName` set to that vault name.
+
+The platform neither generates nor shows the secret. To change it, make a new link under a new name and bind that.
+
+The address is issued in the dashboard and shown once there. The sender replaces `{eventKey}` in it with the event
+key-name. A delivery is accepted only with a valid Standard Webhooks signature over the uncompressed body, and one
+message id is accepted once per event. Issuing a new address stops the old one.
 
 ## Giving an agent a custom integration
 
